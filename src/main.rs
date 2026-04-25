@@ -2,9 +2,9 @@ use bevy::prelude::*;
 use bevy_blog_widget::{BlogWidgetPlugin, SimState};
 
 const NUM_BOIDS: usize = 80;
-const SPEED: f32 = 200.0;
+const SPEED: f32 = 300.0;
 const COHERENCE: f32 = 0.02;
-const SEPARATION: f32 = 15.0;
+const SEPARATION: f32 = 30.0;
 const SEPARATION_MULTIPLIER: f32 = 25.0;
 const ALIGNMENT: f32 = 0.15;
 const VISUAL_RANGE: f32 = 100.0;
@@ -53,7 +53,7 @@ fn setup(mut commands: Commands, window: Query<&Window>) {
             Boid { vel },
             Sprite {
                 color: Color::srgb(0.9, 0.9, 0.9),
-                custom_size: Some(Vec2::splat(6.0)),
+                custom_size: Some(Vec2::new(12.0, 5.0)),
                 ..default()
             },
             Transform::from_translation(pos.extend(2.0)),
@@ -98,23 +98,24 @@ fn fly(mut query: Query<(&mut Boid, &mut Transform)>, time: Res<Time>, window: Q
 
         boid.vel += avoid_collision(&pos, &positions);
 
-        boid.vel = boid.vel.clamp_length_max(SPEED);
+        boid.vel = boid.vel.clamp_length(SPEED * 0.5, SPEED);
 
         let pos = pos + boid.vel * dt;
 
         let wrapped = Vec2::new(wrap(pos.x, bounds_x), wrap(pos.y, bounds_y));
 
         transform.translation = wrapped.extend(2.0);
+        transform.rotation = Quat::from_rotation_z(boid.vel.y.atan2(boid.vel.x));
     }
 }
 
 fn total(items: &Vec<Vec2>) -> Vec2 {
     items.iter().sum()
 }
-fn generate_vec_from_avgs(pos: &Vec2, center: &Vec2, n: &usize, multiplier: f32) -> Vec2 {
-    if *n > 1 {
-        let perceived_center: Vec2 = (center - pos) / ((n - 1) as f32);
-        (perceived_center - pos) * multiplier
+fn generate_vec_from_avgs(pos: &Vec2, sum: &Vec2, n: &usize, multiplier: f32) -> Vec2 {
+    if *n >= 1 {
+        let avg = *sum / *n as f32;
+        (avg - *pos) * multiplier
     } else {
         Vec2::ZERO
     }
