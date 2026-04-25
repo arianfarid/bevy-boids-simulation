@@ -1,0 +1,14 @@
+[package]
+name = "boids"
+version = "0.1.0"
+edition = "2024"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
+
+[dependencies]
+bevy = { version = "0.18", features = ["webgl2"] }
+bevy_blog_widget = { path = "../../../bevy_blog_widget" }
